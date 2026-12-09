@@ -1,228 +1,92 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke logo"></p>
-
-<h1 align="center">Arke</h1>
-
-<p align="center"><b>A file explorer for Windows that never freezes.</b><br>
-GPU-rendered, written in Rust, one small exe.</p>
-
 <p align="center">
-  <a href="https://github.com/Koimsurai/Arke/releases"><img src="https://img.shields.io/github/v/release/Koimsurai/Arke?label=version&color=c2410c" alt="Latest release"></a>
-  <a href="https://github.com/Koimsurai/Arke/stargazers"><img src="https://img.shields.io/github/stars/Koimsurai/Arke?style=flat&label=stars&color=c2410c" alt="GitHub stars"></a>
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-c2410c" alt="Windows 10 and 11">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-c2410c" alt="AGPL-3.0"></a>
+  <img src="crates/app/assets/brand/aiths-256.png" alt="aiths logo" width="128" height="128" />
 </p>
 
-<p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.fr.md">Français</a> · <a href="README.ko.md">한국어</a></p>
+<h1 align="center">aiths-manager</h1>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.webp">
-  <img src=".github/assets/hero.webp" alt="Arke showing a folder with the preview pane and its context menu">
-</picture>
+<p align="center">
+  <strong>Trình quản lý tệp nhanh, mượt cho Windows x64 — xây dựng trên nền Arke v0.12.1 với Tiếng Việt chuyên sâu và hiệu ứng xóa tệp mượt mà lấy cảm hứng từ Atlas.</strong>
+</p>
 
-<div align="center">
+<p align="center">
+  <a href="https://github.com/aiThss/aiths-manager/releases/latest"><strong>Tải xuống Windows x64 (.exe)</strong></a> ·
+  <a href="#tính-năng-nổi-bật">Tính năng</a> ·
+  <a href="#cài-đặt--sử-dụng">Cài đặt</a> ·
+  <a href="#tự-biên-dịch-từ-mã-nguồn">Biên dịch</a>
+</p>
 
-### Download
+---
 
-| | x64 | ARM64 |
-| --- | --- | --- |
-| **Installer** | [arke-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-setup.exe) | [arke-arm64-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64-setup.exe) |
-| **Portable** | [arke.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke.exe) | [arke-arm64.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64.exe) |
+## Tính năng nổi bật
 
-[All releases](https://github.com/Koimsurai/Arke/releases) · [Scoop](#install)
+- **Hiệu năng & Thiết kế gốc của Arke v0.12.1 (GPU / Direct3D 11 + Mica):**
+  - Giao diện hiện đại chuẩn Windows 11 (Dark/Light, Mica/Acrylic), hệ thống biểu tượng sắc nét, đa thẻ (vertical/horizontal tabs), chia đôi cửa sổ (split pane), xem nhanh (Quick Look), tìm kiếm tức thì (tích hợp sẵn `indexd` trong cùng một file `.exe`).
+- **Bộ ngôn ngữ Tiếng Việt (`vi`) chuyên sâu & tối giản EN/VI:**
+  - Dịch tự nhiên, sát nghĩa toàn bộ **1.794 khóa giao diện** trên 9 tệp locales (hiển thị mặc định bằng **Tiếng Việt**).
+  - Loại bỏ 9 gói ngôn ngữ không dùng, trong **Cài đặt → Chung → Ngôn ngữ** chỉ giữ lại **Tiếng Việt** và **English**.
+- **Hiệu ứng xóa tệp mượt mà (trích xuất theo thiết kế Atlas):**
+  - **Mục bị xóa:** mờ dần theo lò xo tắt dần tới hạn (`ω = 32.0 rad/s, ζ = 1.0`, opacity `1.0 → 0.0`, lớp ghost không chặn tương tác nằm dưới danh sách).
+  - **Các mục lân cận:** hiệu ứng FLIP trượt khít lên mượt mà (`ROW_REORDER_SPRING` cho chế độ Chi tiết/Cột và lướt 2D `180 ms ease_out_quart` cho lưới Biểu tượng), tự động snap tức thì khi đổi thư mục, cuộn trang, đổi bộ lọc hoặc tắt hiệu ứng hệ thống.
+  - **Thùng rác trên thanh bên & thanh thu gọn:** xung sáng `ActionPulse` (`140 ms ease_out_quart`) theo màu nhấn của chủ đề khi chuyển tệp vào Thùng rác.
+- **Nhận diện riêng & Cô lập hoàn toàn:**
+  - Logo thương hiệu riêng (`aiths`), dữ liệu cấu hình tách biệt tại `%APPDATA%\aiths` và `%LOCALAPPDATA%\aiths`, Named Pipe riêng (`\\.\pipe\aiths...`), AppUserModelID riêng (`aiThs.aiths`) — chạy song song an toàn không xung đột với Arke gốc.
+- **Một tệp duy nhất, không cần cài VC++ Redistributable:**
+  - Biên dịch tĩnh (`+crt-static`, `-O3`, ThinLTO), chạy trực tiếp ngay khi tải về.
 
-</div>
+---
 
-> [!IMPORTANT]
-> Arke is published only here on [GitHub Releases](https://github.com/Koimsurai/Arke/releases) and through the [Scoop bucket](https://github.com/Koimsurai/scoop-bucket). Other download sites, including `arke-explorer.com`, aren't run by me, and their files don't match the official releases. Every release lists SHA-256 checksums to check against, and Arke never asks for administrator rights when it first starts.
+## Cài đặt & Sử dụng
 
-<table align="center">
-  <tr>
-    <td align="center" width="25%"><h3>0.2 s</h3>20,000 files to the Recycle Bin<br><sub>File Explorer: 47 s</sub></td>
-    <td align="center" width="25%"><h3>0.7 s</h3>to open a folder of 100,000 files<br><sub>File Explorer: 2–3 s</sub></td>
-    <td align="center" width="25%"><h3>10 s</h3>to index a disk of 4 million files<br><sub>Everything: 21 s</sub></td>
-    <td align="center" width="25%"><h3>0</h3>telemetry, accounts<br>or ads<br><sub>free and open source</sub></td>
-  </tr>
-</table>
+### Cách 1: Chạy trực tiếp file `.exe` (Khuyên dùng)
+1. Tải **`aiths-0.12.1-x64.exe`** tại trang [Releases mới nhất](https://github.com/aiThss/aiths-manager/releases/latest).
+2. Đặt vào thư mục tùy ý (ví dụ `D:\Apps\aiths\aiths.exe`) và nhấp đúp để chạy ngay.
+3. Trong ứng dụng, vào **Cài đặt (`Ctrl+,`) → Chung** để bật **Thêm vào Start Menu** hoặc **Khởi động cùng Windows** nếu muốn.
 
-## Why Arke
+### Cách 2: Cài đặt nhanh 1-click (Gói `.zip`)
+1. Tải **`aiths-0.12.1-windows-x64.zip`** từ [Releases](https://github.com/aiThss/aiths-manager/releases/latest) và giải nén.
+2. Chạy **`install-aiths.cmd`** — script sẽ tự sao chép `aiths.exe` vào `%LOCALAPPDATA%\Programs\aiths\`, tạo lối tắt trên Start Menu & Desktop (không yêu cầu quyền Admin) rồi mở ứng dụng.
 
-- **It stays responsive.** Listing, sorting, thumbnails, search and file operations all run off the UI
-  thread. An offline network share or a folder with 100,000 files doesn't stop you from scrolling,
-  typing or switching tabs.
-- **It finds anything, instantly.** Arke keeps a file name index of your local drives, current the
-  moment you open it.
-- **It's built for many folders at once.** Tabs in a vertical sidebar, workspaces, and two panes that
-  browse in sync or compare their contents.
-- **It's safe with your system.** Nothing in Windows changes unless you ask for it ([what can change,
-  and how it is undone](docs/system-changes.md)). Shell extensions from other programs run in a
-  separate process, so a buggy one can't take Arke down.
+### Gán phím tắt `Win + E` mở `aiths`
+- **Qua PowerToys Keyboard Manager:** Mở PowerToys → **Keyboard Manager** → **Remap a shortcut** → `Win + E` → **Start App** → trỏ tới `aiths.exe` (bật **Run at startup** trong PowerToys → General).
+- **Hoặc dùng tùy chọn có sẵn trong `aiths`:** Mở **Cài đặt → Chung** → bật **Mở thư mục trong aiths** và **Phím Win + E mở aiths**.
 
-If Arke is useful to you, a ⭐ on GitHub helps other people find it.
+---
 
-## Features
+## Tóm tắt thay đổi so với Arke v0.12.1 (Code Review)
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/layout-editor-dark.webp"><img src=".github/assets/layout-editor.webp" alt="Dragging the Delete button from the toolbar into the layout editor's bin"></picture><br><b>Layout editor</b><br>Drag the toolbar's buttons and the sidebar's sections right on the window, and hide what you don't use.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/photos-dark.webp"><img src=".github/assets/photos.webp" alt="Scrolling through the Photos view, the months and years beside it"></picture><br><b>Photos view</b><br>Pictures at their own shapes, none cropped, with the months and years beside them.</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/split-view-dark.webp"><img src=".github/assets/split-view.webp" alt="A tab split into two panes, details on the left and icons on the right"></picture><br><b>Split view</b><br>Two panes in a tab that browse in sync or compare their contents.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/quick-look-dark.webp"><img src=".github/assets/quick-look.webp" alt="Quick Look showing a Markdown file"></picture><br><b>Quick Look</b><br>Space previews images, camera raw files, PDF, Office, Markdown, code, archives, videos and audio.</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/context-menu-dark.webp"><img src=".github/assets/context-menu.webp" alt="Arke's context menu"></picture><br><b>A fast context menu</b><br>Arke's own, with the full Windows menu one click away.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/themes-dark.webp"><img src=".github/assets/themes.webp" alt="Theme and accent color settings, light and dark"></picture><br><b>Your colors</b><br>Light, dark and dark gray themes, accent colors, and a background tint or image.</td>
-  </tr>
-</table>
+| Khu vực | Tệp chính | Mô tả thay đổi |
+|---|---|---|
+| **Hiệu ứng xóa tệp** | `crates/app/src/explorer/delete_motion.rs`, `events.rs`, `view/list.rs`, `ops.rs`, `sidebar/favorites.rs`, `rail.rs` | Triển khai spring fade-out ghost, FLIP reflow cho Details/Columns/Grid và `ActionPulse` cho Thùng rác; dùng 100% `theme::*` token, có unit test đầy đủ |
+| **Bản địa hóa VI & EN** | `crates/*/locales/*.yml`, `settings.rs`, `settings_panel/general.rs`, `explorer/menu/access.rs`, `platform/src/windows.rs` | Thêm đầy đủ 1.794 khóa tiếng Việt (`vi` mặc định), giữ lại duy nhất `vi` và `en`, hỗ trợ phím tắt menu `(C)/(D)/(O)` sạch sẽ cho tiếng Việt |
+| **Thương hiệu & Cô lập** | `crates/app/Cargo.toml`, `build.rs`, `arke.rc`, `assets/brand/*`, `crates/platform/src/paths.rs`, `app_id.rs`, `tray.rs`, `pipe.rs` | Đổi binary sang `aiths.exe`, nhúng bộ icon/logo mới (`16–256 px`), tách thư mục dữ liệu `%APPDATA%\aiths`, `%LOCALAPPDATA%\aiths`, Named Pipe & AppUserModelID |
 
-- **Search**: as you type, in a folder or the whole computer, with filters for type, size and date, and
-  inside files ([search syntax](docs/search.md)).
-- **Files**: a queue you can pause, undo and redo, batch rename, and a shelf for collecting files.
-- **Places**: network shares that fail fast when offline, OneDrive status, phones, SFTP and WebDAV
-  (experimental), and zip, 7z, tar and RAR archives.
-- **Windows**: optionally opens folders instead of File Explorer, and scripts and launchers can talk to
-  it ([integration](docs/integration.md)).
-- **Keyboard and screen readers**: everything can be reached from the keyboard, every shortcut can be
-  changed ([keyboard guide](docs/keyboard.md)), and it works with screen readers (checked with NVDA).
+---
 
-[All features](docs/features.md) · [Changelog](CHANGELOG.md)
+## Tự biên dịch từ mã nguồn
 
-## Performance
+Yêu cầu trên Windows x64:
+- **Rust `1.100.0`+** (`rust-toolchain.toml`)
+- **Visual Studio Build Tools (MSVC)** + **Windows 11 SDK**
 
-<p align="center"><img src=".github/assets/responsive.gif" alt="Arke opening a folder with 100,000 files, scrolling, re-sorting and filtering it at once, then reporting an offline server within a second while browsing goes on (real time)"></p>
+```powershell
+# Chạy kiểm thử đơn vị
+cargo test -p arke-platform
+cargo test -p arke-app --lib -- delete_motion ui_code_uses_theme_tokens ui_text_comes_from_locales code_stays_in_its_layer
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src=".github/assets/search-compare.gif" alt="Searching all of C: for one file in File Explorer, Files and Arke (3× speed; the timer shows real seconds)"><br>Finding one file on C: in File Explorer, Files and Arke</td>
-    <td width="50%" valign="top"><img src=".github/assets/delete-compare.gif" alt="Sending the same folder of 20,000 files (2.48 GB) to the Recycle Bin: Arke in 0.2 s, File Explorer in 47.3 s, then restoring it from the Recycle Bin (5× speed; the timers show real seconds)"><br>20,000 files to the Recycle Bin in Arke and File Explorer</td>
-  </tr>
-</table>
-
-| | Arke | For comparison |
-| --- | --- | --- |
-| Build the whole-disk index from scratch (about 4 million files) | about 10 s, about 130 MB of memory afterwards | Everything 1.4.1: 21 s, about 400 MB |
-| Find one file anywhere on C: | results appear as you type | Files 4.3: about 26 s · File Explorer: no result after 30 s* |
-| Open a folder with 100,000 files | about 0.7 s, 128 MB | File Pilot 0.8.5: 1.0–1.4 s, 563 MB · File Explorer: 2–3 s |
-| Send 20,000 files (2.48 GB) to the Recycle Bin | 0.2 s | File Explorer: 47.3 s |
-
-\* Outside the folders Windows Search indexes; inside them, File Explorer is much faster.
-[How this was measured](docs/benchmarks.md)
-
-## Install
-
-Both downloads are the same Arke, with the same features and updates:
-
-- **Installer**: adds Arke to the Start menu and to Settings › Apps, for your account without
-  administrator approval, or for all users.
-- **Portable**: a single exe that runs from any folder. Settings › About and updates › **Remove Arke
-  from this PC** removes it.
-
-With [Scoop](https://scoop.sh), which then keeps it up to date:
-
-```bash
-scoop bucket add arke https://github.com/Koimsurai/scoop-bucket
-scoop install arke/arke
+# Biên dịch bản phát hành Windows x64 (static CRT)
+$env:ARKE_CHANNEL = "stable"
+$env:ARKE_RELEASES_REPO = ""
+$env:CARGO_PROFILE_RELEASE_LTO = "thin"
+$env:CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16"
+cargo build --release --locked --bin aiths
 ```
 
-Arke checks GitHub for a new version about once an hour and installs only files signed with its own
-key. The exes aren't code-signed for Windows, so SmartScreen may ask for confirmation the first time.
+Tệp chạy đầu ra nằm tại `target\release\aiths.exe`.
 
-## FAQ
+---
 
-<details>
-<summary><b>Does AGPL affect me if I just use it, at home or at work?</b></summary>
+## Giấy phép & Ghi công
 
-No. The license only adds obligations when you distribute a modified Arke (or offer it over a
-network); using it, including inside a company, carries none.
-
-</details>
-
-<details>
-<summary><b>What does it change on my system, and how do I remove it?</b></summary>
-
-Nothing unless you ask. The installer, the optional search service and the optional "Open folders in
-Arke" setting write to the registry, and each is undone when you remove it or turn it off.
-[What Arke changes on your system](docs/system-changes.md) lists every key and file. Settings › About
-and updates › **Remove Arke from this PC** removes it all.
-
-</details>
-
-<details>
-<summary><b>Why does SmartScreen or my antivirus warn about it?</b></summary>
-
-The exes aren't code-signed, and a new unsigned exe has no reputation with SmartScreen. Each release
-comes with SHA-256 checksums and a VirusTotal scan, `gh attestation verify arke-<version>.exe -R
-Koimsurai/Arke` confirms that an exe was built by this repository's release workflow, and you can
-build it from source yourself.
-
-Some antivirus software blocks each new version until you allow it. If it stops the new version after
-an update, Arke puts the version you had back and says so; allow `arke.exe` and update again.
-
-</details>
-
-<details>
-<summary><b>Will there be a Linux or macOS version?</b></summary>
-
-Not yet. `crates/core` is mostly platform-independent, but the parts that make Arke fast on Windows
-(the MFT index, shell integration) are Windows-specific. Tell me in an issue what you'd need.
-
-</details>
-
-## What Arke won't do
-
-These come up often and are settled; [the reasons and what to use instead](docs/what-arke-wont-do.md).
-
-- **Plugins that run inside Arke.** Other programs work with it through the
-  [integration API](docs/integration.md).
-- **Put code into other programs**, such as replacing their Open and Save dialogs.
-- **Run as administrator on its own.** Only the operation that needs it asks.
-- **Special support for a single program.**
-- **Network access you didn't ask for**, or telemetry.
-- **A web browser** inside Arke.
-- **A setting for every preference**, or **anything that makes Arke slower**.
-- **Pull requests**, until around 1.0.
-
-## Feedback
-
-**Settings › About and updates › Report a problem** fills in an issue with your versions, the main
-settings and the latest log lines, with your account, computer, server and file names taken out. If
-Arke won't start, the log is `%LOCALAPPDATA%\Arke\arke.log`. Ideas and wording corrections are welcome
-as [issues](https://github.com/Koimsurai/Arke/issues) too.
-
-## Building from source
-
-You need Windows 10 or 11, the MSVC build tools and rustup.
-
-```bash
-cargo arke                     # run
-cargo nextest run --workspace  # tests
-```
-
-[CONTRIBUTING.md](CONTRIBUTING.md) has the conventions and the release process,
-[docs/architecture.md](docs/architecture.md) how the code is laid out.
-
-## Privacy
-
-Arke doesn't collect or send any data about you or your files. It goes online only to check GitHub for
-a new version (can be turned off), to download one, and to reach the network locations you open
-yourself ([details](docs/system-changes.md#network-access)).
-
-## Acknowledgements
-
-Arke is built on [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui), the UI framework
-of the Zed editor. The search syntax follows [Everything](https://www.voidtools.com/), the look owes a
-lot to the [Files](https://files.community/) app, and the tab sidebar is a nod to the Arc browser.
-Thanks to the [LINUX DO](https://linux.do) community.
-
-Arke was featured in [Ruan Yifeng's tech weekly #420](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html)
-and is listed in [awesome-rust](https://github.com/rust-unofficial/awesome-rust),
-[awesome-gpui](https://github.com/zed-industries/awesome-gpui) and on
-[AlternativeTo](https://alternativeto.net/software/arke/about/).
-
-The name comes from Greek myth: Arke is the twin sister of Iris, both winged messengers.
-
-## License
-
-[AGPL-3.0](LICENSE). Third-party notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), the
-dependencies' license texts in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+- Dự án phát hành theo giấy phép **GNU Affero General Public License v3.0 (AGPL-3.0-only)** — xem chi tiết tại [LICENSE](LICENSE).
+- Xây dựng dựa trên mã nguồn mở **[Arke](https://github.com/Koimsurai/Arke)** (`v0.12.1`) của Koimsurai.
+- Thiết kế chuyển động xóa tệp (spring fade-out, FLIP neighbor glide và Recycle Bin pulse) lấy cảm hứng từ **[Atlas File Manager](https://github.com/neondeex/atlas-filemanager)**.
