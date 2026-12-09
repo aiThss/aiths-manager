@@ -30,6 +30,8 @@
   - **Thùng rác trên thanh bên & thanh thu gọn:** xung sáng `ActionPulse` (`140 ms ease_out_quart`) theo màu nhấn của chủ đề khi chuyển tệp vào Thùng rác.
 - **Nhận diện riêng & Cô lập hoàn toàn:**
   - Logo thương hiệu riêng (`aiths`), dữ liệu cấu hình tách biệt tại `%APPDATA%\aiths` và `%LOCALAPPDATA%\aiths`, Named Pipe riêng (`\\.\pipe\aiths...`), AppUserModelID riêng (`aiThs.aiths`) — chạy song song an toàn không xung đột với Arke gốc.
+- **Tự động cập nhật có chữ ký số Minisign:**
+  - Từ bản **`v0.12.2`** trở đi, `aiths` tự động kiểm tra bản phát hành mới trên `aiThss/aiths-manager` (hỗ trợ kênh Ổn định / RC / Hằng ngày), tải nền, xác thực chữ ký số mật mã **Minisign + SHA-256** và cập nhật ngay khi khởi động lại.
 - **Một tệp duy nhất, không cần cài VC++ Redistributable:**
   - Biên dịch tĩnh (`+crt-static`, `-O3`, ThinLTO), chạy trực tiếp ngay khi tải về.
 
@@ -38,12 +40,12 @@
 ## Cài đặt & Sử dụng
 
 ### Cách 1: Chạy trực tiếp file `.exe` (Khuyên dùng)
-1. Tải **`aiths-0.12.1-x64.exe`** tại trang [Releases mới nhất](https://github.com/aiThss/aiths-manager/releases/latest).
+1. Tải **`aiths-<phiên-bản>.exe`** (ví dụ `aiths-0.12.2.exe`) tại trang [Releases mới nhất](https://github.com/aiThss/aiths-manager/releases/latest).
 2. Đặt vào thư mục tùy ý (ví dụ `D:\Apps\aiths\aiths.exe`) và nhấp đúp để chạy ngay.
-3. Trong ứng dụng, vào **Cài đặt (`Ctrl+,`) → Chung** để bật **Thêm vào Start Menu** hoặc **Khởi động cùng Windows** nếu muốn.
+3. Trong ứng dụng, vào **Cài đặt (`Ctrl+,`) → Chung** để bật **Khởi động cùng Windows** hoặc **Tích hợp hệ thống** để bật **Hiển thị trong Start Menu**.
 
 ### Cách 2: Cài đặt nhanh 1-click (Gói `.zip`)
-1. Tải **`aiths-0.12.1-windows-x64.zip`** từ [Releases](https://github.com/aiThss/aiths-manager/releases/latest) và giải nén.
+1. Tải **`aiths-<phiên-bản>-windows-x64.zip`** từ [Releases](https://github.com/aiThss/aiths-manager/releases/latest) và giải nén.
 2. Chạy **`install-aiths.cmd`** — script sẽ tự sao chép `aiths.exe` vào `%LOCALAPPDATA%\Programs\aiths\`, tạo lối tắt trên Start Menu & Desktop (không yêu cầu quyền Admin) rồi mở ứng dụng.
 
 ### Gán phím tắt `Win + E` mở `aiths`

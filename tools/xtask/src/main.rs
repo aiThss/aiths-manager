@@ -947,6 +947,78 @@ fn cmd_sign_check() -> Result<()> {
     Ok(())
 }
 
+/// `cargo xtask aiths-keygen <dir>`: generate an unencrypted minisign key pair for aiths releases
+/// into `<dir>` (`aiths-update.key` and `aiths-update.pub`). Keep the secret key outside git!
+fn cmd_aiths_keygen(args: &[String]) -> Result<()> {
+    use base64::Engine as _;
+    let dir = PathBuf::from(args.first().context("usage: cargo xtask aiths-keygen <dir>")?);
+    std::fs::create_dir_all(&dir)?;
+    let key_path = dir.join("aiths-update.key");
+    let pub_path = dir.join("aiths-update.pub");
+    ensure!(
+        !key_path.exists(),
+        "refusing to overwrite existing secret key at {}",
+        key_path.display()
+    );
+    let pair = minisign::KeyPair::generate_unencrypted_keypair()
+        .map_err(|e| anyhow!("generating minisign keypair: {e}"))?;
+    let sk_b64 = base64::engine::general_purpose::STANDARD.encode(pair.sk.to_bytes());
+    let pk_b64 = pair.pk.to_base64();
+    std::fs::write(
+        &key_path,
+        format!("untrusted comment: aiths-manager update secret key (keep private!)\n{sk_b64}\n"),
+    )?;
+    std::fs::write(
+        &pub_path,
+        format!("untrusted comment: aiths-manager update public key\n{pk_b64}\n"),
+    )?;
+    println!("PUBKEY={pk_b64}");
+    println!("KEY_PATH={}", key_path.display());
+    Ok(())
+}
+
+/// `cargo xtask aiths-sign <key_file> <version> <file>...`: sign each file with `file:<name> version:<version>`
+/// and verify against `crates/app/src/update_sig.rs`, writing `<file>.minisig` beside each file.
+fn cmd_aiths_sign(args: &[String]) -> Result<()> {
+    ensure!(
+        args.len() >= 3,
+        "usage: cargo xtask aiths-sign <key_file> <version> <file>..."
+    );
+    let key_text = std::fs::read_to_string(&args[0])
+        .with_context(|| format!("reading {}", args[0]))?;
+    let key = secret_key_from(&key_text)?;
+    let version = &args[1];
+    let pub_keys = arke_keys()?;
+    for file_arg in &args[2..] {
+        let file = Path::new(file_arg);
+        let asset = file
+            .file_name()
+            .and_then(|n| n.to_str())
+            .context("file must have a UTF-8 file name")?;
+        let data = std::fs::File::open(file).with_context(|| format!("reading {}", file.display()))?;
+        let signature = minisign::sign(
+            None,
+            &key,
+            data,
+            Some(&trusted_comment(asset, version)),
+            Some("aiths update signature"),
+        )
+        .map_err(|e| anyhow!("signing {}: {e}", file.display()))?;
+        let ok = pub_keys.iter().any(|pk| {
+            std::fs::File::open(file)
+                .is_ok_and(|d| minisign::verify(pk, &signature, d, true, false, false).is_ok())
+        });
+        ensure!(
+            ok,
+            "signing key does not match public key in {UPDATE_KEYS_FILE}"
+        );
+        let out = PathBuf::from(format!("{}.minisig", file.display()));
+        std::fs::write(&out, signature.to_string())?;
+        println!("SIGNED: {}", out.display());
+    }
+    Ok(())
+}
+
 /// Where Arke's update public keys are (`KEYS`).
 const UPDATE_KEYS_FILE: &str = "crates/app/src/update_sig.rs";
 
@@ -1255,6 +1327,8 @@ fn main() -> ExitCode {
         Some("build") => cmd_build(rest).map(|_| ()),
         Some("publish") => cmd_publish(rest),
         Some("sign-check") => cmd_sign_check(),
+        Some("aiths-keygen") => cmd_aiths_keygen(rest),
+        Some("aiths-sign") => cmd_aiths_sign(rest),
         Some("gpui-patches") => gpui_patches::run(&root(), rest),
         _ => Err(anyhow!(
             "usage: cargo xtask <change|status|version|release-version|i18n|licenses|build|publish|sign-check|gpui-patches> ..."

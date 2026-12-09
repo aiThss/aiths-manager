@@ -1099,6 +1099,10 @@ const SHARED_STATE: &[(&str, &str)] = &[
         "workspace/tabghost.rs SHOWN",
         "a tab drag; GPUI refreshes the window on every move of a drag",
     ),
+    (
+        "explorer/delete_motion.rs RECYCLE_PULSE",
+        "140ms recycle-bin action pulse timestamp; ops.rs refreshes windows on trigger and sidebar/rail request frames until decay",
+    ),
 ];
 
 /// Every static in the app's code outside tests that can change at run time (interior
@@ -1752,6 +1756,11 @@ const WINDOW_REFRESHES: &[(&str, usize, &str)] = &[
         "workspace/pindrop.rs",
         1,
         "the pin zone's folder check during a drag (PinDrop, listed in NOT_DRAWN)",
+    ),
+    (
+        "explorer/ops.rs",
+        1,
+        "starts the sidebar and rail Recycle Bin pulse across windows when files are recycled",
     ),
 ];
 
