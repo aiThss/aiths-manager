@@ -288,10 +288,17 @@ pub(super) fn backup_body(
 fn section(title: Cow<'static, str>, desc: Cow<'static, str>, control: AnyElement) -> AnyElement {
     div()
         .flex()
+        .flex_wrap()
         .items_center()
-        .gap(theme::s_12())
-        .child(div().flex_1().min_w_0().child(section_text(title, desc)))
-        .child(div().flex_none().child(control))
+        .gap_x(theme::s_12())
+        .gap_y(theme::s_8())
+        .child(
+            div()
+                .flex_1()
+                .min_w(theme::scaled_px(160.))
+                .child(section_text(title, desc)),
+        )
+        .child(div().flex_none().max_w_full().ml_auto().child(control))
         .into_any_element()
 }
 

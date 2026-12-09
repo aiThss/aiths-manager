@@ -302,8 +302,10 @@ pub(super) fn route_row(
     let spoken = SharedString::from(desc.clone());
     div()
         .flex()
+        .flex_wrap()
         .items_center()
-        .gap(theme::s_12())
+        .gap_x(theme::s_12())
+        .gap_y(theme::s_8())
         .when(a11y, |d| {
             d.child(crate::a11y::described_scope(
                 t!("update.route").into_owned().into(),
@@ -313,7 +315,7 @@ pub(super) fn route_row(
         .child(
             div()
                 .flex_1()
-                .min_w_0()
+                .min_w(theme::scaled_px(160.))
                 .flex()
                 .flex_col()
                 .gap(theme::s_2())
@@ -328,7 +330,7 @@ pub(super) fn route_row(
         .child(
             div()
                 .flex_1()
-                .min_w(theme::scaled_px(240.))
+                .min_w(theme::scaled_px(200.))
                 .max_w(theme::scaled_px(420.))
                 .child(field),
         )

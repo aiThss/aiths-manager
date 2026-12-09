@@ -631,24 +631,34 @@ fn network_row(
         .px(theme::s_16())
         .py(theme::s_12())
         .flex()
+        .flex_wrap()
         .items_center()
-        .gap(theme::s_16())
-        .child(row_icon(
-            icon,
-            if dimmed {
-                theme::text_disabled()
-            } else {
-                theme::text_muted()
-            },
-        ))
+        .gap_x(theme::s_16())
+        .gap_y(theme::s_8())
         .child(
-            row_text(
-                SharedString::from(root.display().to_string()),
-                state.map(|text| row_desc(Cow::Owned(text))),
-            )
-            .when(dimmed, |d| d.text_color(theme::text_muted())),
+            div()
+                .flex_1()
+                .min_w(theme::scaled_px(160.))
+                .flex()
+                .items_center()
+                .gap(theme::s_16())
+                .child(row_icon(
+                    icon,
+                    if dimmed {
+                        theme::text_disabled()
+                    } else {
+                        theme::text_muted()
+                    },
+                ))
+                .child(
+                    row_text(
+                        SharedString::from(root.display().to_string()),
+                        state.map(|text| row_desc(Cow::Owned(text))),
+                    )
+                    .when(dimmed, |d| d.text_color(theme::text_muted())),
+                ),
         )
-        .child(div().flex_none().child(button))
+        .child(div().flex_none().ml_auto().child(button))
         .into_any_element()
 }
 

@@ -281,13 +281,13 @@ report.default_title:
   vi: "Sự cố: "
 channel.stable:
   en: "Stable"
-  vi: "Ổn định (Stable)"
+  vi: "Ổn định"
 channel.rc:
   en: "RC"
-  vi: "Ứng viên phát hành (RC)"
+  vi: "Thử nghiệm (RC)"
 channel.nightly:
   en: "Nightly"
-  vi: "Bản hằng ngày (Nightly)"
+  vi: "Hằng ngày (Nightly)"
 channel.dev:
   en: "Dev build"
   vi: "Bản phát triển"
@@ -665,7 +665,7 @@ settings.nav_scope_desc:
   vi: "Khi tab hiện tại đã lùi hết lịch sử, nút Quay lại sẽ đưa bạn về tab trước đó"
 settings.nav_scope_across:
   en: "Across tabs, in the order you went"
-  vi: "Xuyên suốt các tab theo trình tự bạn đã đi qua"
+  vi: "Xuyên suốt các tab đã đi qua"
 settings.nav_scope_within:
   en: "Within the current tab"
   vi: "Chỉ trong phạm vi tab hiện tại"
@@ -707,7 +707,7 @@ settings.drag_default:
   vi: "Khi kéo thả tệp mà không giữ phím bổ trợ"
 settings.drag_default_explorer:
   en: "Move on the same drive, copy to another"
-  vi: "Di chuyển nếu cùng ổ đĩa, sao chép nếu khác ổ đĩa"
+  vi: "Cùng ổ: di chuyển, khác ổ: sao chép"
 settings.drag_default_copy:
   en: "Always copy"
   vi: "Luôn sao chép"
@@ -851,13 +851,13 @@ menupref.cloud_note:
   vi: "Chỉ hiện trong OneDrive và các thư mục đám mây khác"
 density.compact:
   en: "Compact"
-  vi: "Gọn (Compact)"
+  vi: "Gọn"
 density.standard:
   en: "Standard"
   vi: "Tiêu chuẩn"
 density.comfortable:
   en: "Comfortable"
-  vi: "Thoáng (Comfortable)"
+  vi: "Thoáng"
 settings.group_file_ops:
   en: "Copy and move"
   vi: "Sao chép và di chuyển"

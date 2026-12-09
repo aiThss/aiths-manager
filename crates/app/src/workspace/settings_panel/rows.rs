@@ -133,14 +133,25 @@ pub(super) fn sub_row_with(
         .pr(theme::s_16())
         .pb(theme::s_12())
         .flex()
+        .flex_wrap()
         .items_center()
-        .gap(theme::s_16())
+        .gap_x(theme::s_16())
+        .gap_y(theme::s_8())
         .when(a11y, |d| {
             d.child(crate::a11y::described_scope(title.clone(), spoken))
         })
-        .child(row_text(title, desc.map(row_desc)))
-        .children(reset)
-        .child(div().flex_none().child(control))
+        .child(row_text(title, desc.map(row_desc)).min_w(theme::scaled_px(180.)))
+        .child(
+            div()
+                .flex_none()
+                .max_w_full()
+                .ml_auto()
+                .flex()
+                .items_center()
+                .gap(theme::s_12())
+                .children(reset)
+                .child(control),
+        )
         .when(a11y, |d| d.child(crate::a11y::end_label_scope()));
     search::light(row, lit)
 }
@@ -150,6 +161,7 @@ pub(super) fn sub_row_with(
 pub(super) fn command_field((input, focused): (&Entity<TextInput>, bool)) -> AnyElement {
     crate::components::field_frame(focused)
         .w(theme::scaled_px(240.))
+        .max_w_full()
         .child(input.clone())
         .into_any_element()
 }
@@ -262,15 +274,34 @@ pub(super) fn row_with(
         .px(theme::s_16())
         .py(theme::s_12())
         .flex()
+        .flex_wrap()
         .items_center()
-        .gap(theme::s_16())
+        .gap_x(theme::s_16())
+        .gap_y(theme::s_8())
         .when(a11y, |d| {
             d.child(crate::a11y::described_scope(title.clone(), spoken))
         })
-        .child(row_icon(icon, theme::text_muted()))
-        .child(row_text(title, desc))
-        .children(reset)
-        .child(div().flex_none().child(control))
+        .child(
+            div()
+                .flex_1()
+                .min_w(theme::scaled_px(180.))
+                .flex()
+                .items_center()
+                .gap(theme::s_16())
+                .child(row_icon(icon, theme::text_muted()))
+                .child(row_text(title, desc)),
+        )
+        .child(
+            div()
+                .flex_none()
+                .max_w_full()
+                .ml_auto()
+                .flex()
+                .items_center()
+                .gap(theme::s_12())
+                .children(reset)
+                .child(control),
+        )
         .when(a11y, |d| d.child(crate::a11y::end_label_scope()));
     search::light(row, lit)
 }
@@ -427,6 +458,7 @@ pub(in crate::workspace) fn choice_with<T: Copy + PartialEq + 'static>(
         .key_stop()
         .h(theme::h_ctl())
         .min_w(dropdown_min_w())
+        .max_w(theme::scaled_px(260.))
         .pl(theme::s_12())
         .pr(theme::s_8())
         .flex()
@@ -443,6 +475,10 @@ pub(in crate::workspace) fn choice_with<T: Copy + PartialEq + 'static>(
         })
         .child(
             div()
+                .min_w_0()
+                .overflow_hidden()
+                .whitespace_nowrap()
+                .text_ellipsis()
                 .when_some(label_font, gpui::Styled::font_family)
                 .child(label),
         )
@@ -539,7 +575,7 @@ pub(in crate::workspace) fn choice_with<T: Copy + PartialEq + 'static>(
         });
     // Where each button is, for its list to open under it.
     let buttons = std::rc::Rc::clone(&ui.buttons);
-    let button = div().relative().child(button).child(
+    let button = div().relative().max_w_full().child(button).child(
         canvas(
             move |bounds, _, _| {
                 buttons.borrow_mut().insert(id, bounds);
@@ -729,27 +765,46 @@ pub(in crate::workspace) fn expander_spoken(
                 .px(theme::s_16())
                 .py(theme::s_12())
                 .flex()
+                .flex_wrap()
                 .items_center()
-                .gap(theme::s_16())
+                .gap_x(theme::s_16())
+                .gap_y(theme::s_8())
                 .cursor_pointer()
                 .hover(|s| s.bg(theme::wash()))
-                .child(row_icon(icon, theme::text_muted()))
-                .child(row_text(title, Some(row_desc(desc))))
-                .children(reset)
-                .child(div().flex_none().child(summary))
                 .child(
-                    svg()
-                        .path(Icon::ChevronRight.path())
+                    div()
+                        .flex_1()
+                        .min_w(theme::scaled_px(180.))
+                        .flex()
+                        .items_center()
+                        .gap(theme::s_16())
+                        .child(row_icon(icon, theme::text_muted()))
+                        .child(row_text(title, Some(row_desc(desc)))),
+                )
+                .child(
+                    div()
                         .flex_none()
-                        .size(theme::icon_sm())
-                        .text_color(theme::text_subtle())
-                        .with_transformation(gpui::Transformation::rotate(gpui::radians(
-                            if open {
-                                -std::f32::consts::FRAC_PI_2
-                            } else {
-                                std::f32::consts::FRAC_PI_2
-                            },
-                        ))),
+                        .max_w_full()
+                        .ml_auto()
+                        .flex()
+                        .items_center()
+                        .gap(theme::s_12())
+                        .children(reset)
+                        .child(div().min_w_0().max_w_full().child(summary))
+                        .child(
+                            svg()
+                                .path(Icon::ChevronRight.path())
+                                .flex_none()
+                                .size(theme::icon_sm())
+                                .text_color(theme::text_subtle())
+                                .with_transformation(gpui::Transformation::rotate(gpui::radians(
+                                    if open {
+                                        -std::f32::consts::FRAC_PI_2
+                                    } else {
+                                        std::f32::consts::FRAC_PI_2
+                                    },
+                                ))),
+                        ),
                 )
                 .on_click(cx.listener(move |this, _, _, cx| this.toggle_card(id, cx))),
         )

@@ -393,8 +393,10 @@ fn command_row(
         .px(theme::s_16())
         .py(theme::s_8())
         .flex()
+        .flex_wrap()
         .items_center()
-        .gap(theme::s_12())
+        .gap_x(theme::s_12())
+        .gap_y(theme::s_6())
         .when(row > 0, |d| d.border_t_1().border_color(theme::line()))
         .when(changed, |d| {
             d.child(
@@ -411,7 +413,7 @@ fn command_row(
         .child(
             div()
                 .flex_1()
-                .min_w_0()
+                .min_w(theme::scaled_px(150.))
                 .flex()
                 .flex_col()
                 .gap(theme::s_2())
@@ -423,8 +425,17 @@ fn command_row(
                         .child(note)
                 })),
         )
-        .children(choices)
-        .children(reset)
-        .child(key_button)
+        .child(
+            div()
+                .flex_none()
+                .max_w_full()
+                .ml_auto()
+                .flex()
+                .items_center()
+                .gap(theme::s_8())
+                .children(choices)
+                .children(reset)
+                .child(key_button),
+        )
         .into_any_element()
 }

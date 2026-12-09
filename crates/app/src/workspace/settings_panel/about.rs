@@ -154,6 +154,8 @@ fn about_header() -> AnyElement {
         .child(crate::brand::about_mark())
         .child(
             div()
+                .flex_1()
+                .min_w_0()
                 .flex()
                 .flex_col()
                 .gap(theme::s_2())

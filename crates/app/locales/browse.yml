@@ -5,19 +5,19 @@ place.profile:
   vi: "Thư mục người dùng"
 place.desktop:
   en: "Desktop"
-  vi: "Màn hình nền (Desktop)"
+  vi: "Màn hình nền"
 place.downloads:
   en: "Downloads"
-  vi: "Tải xuống (Downloads)"
+  vi: "Tải xuống"
 place.documents:
   en: "Documents"
-  vi: "Tài liệu (Documents)"
+  vi: "Tài liệu"
 place.pictures:
   en: "Pictures"
-  vi: "Hình ảnh (Pictures)"
+  vi: "Hình ảnh"
 place.music:
   en: "Music"
-  vi: "Âm nhạc (Music)"
+  vi: "Âm nhạc"
 place.videos:
   en: "Videos"
   vi: "Video"
