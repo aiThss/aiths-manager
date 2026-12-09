@@ -207,6 +207,28 @@ impl Explorer {
                         kind,
                     });
                 }
+                let is_same_folder = self
+                    .model
+                    .as_ref()
+                    .is_some_and(|m| m.generation == generation && m.complete && m.path == path);
+                if complete && is_same_folder {
+                    let incoming: std::collections::HashSet<&str> =
+                        entries.iter().map(|e| e.name.as_ref()).collect();
+                    let gone: Vec<Arc<str>> = self
+                        .model
+                        .as_ref()
+                        .map(|m| {
+                            m.entries
+                                .iter()
+                                .filter(|e| !incoming.contains(e.name.as_ref()))
+                                .map(|e| Arc::clone(&e.name))
+                                .collect()
+                        })
+                        .unwrap_or_default();
+                    if !gone.is_empty() && gone.len() <= 48 {
+                        self.capture_removed_items(&gone, cx);
+                    }
+                }
                 let Some(model) = self.model.as_mut().filter(|m| m.generation == generation) else {
                     return;
                 };
@@ -298,6 +320,12 @@ impl Explorer {
             return;
         }
         let removed = delta.removed.clone();
+        if !removed.is_empty() {
+            self.capture_removed_items(&removed, cx);
+        }
+        let Some(model) = self.model.as_mut().filter(|m| m.generation == generation) else {
+            return;
+        };
         if model.apply_delta(delta) == DeltaOutcome::NeedsRescan {
             self.announce_rescan(cx);
             self.reload(cx);
@@ -308,6 +336,51 @@ impl Explorer {
         self.after_content_change(cx);
         self.reselect_returned(back);
         self.restore_scroll_anchor(anchor);
+    }
+
+    /// Captures visual snapshots of items about to leave the current listing so Atlas's
+    /// departing spring fade-out and surviving neighbor FLIP reflow can play on the next frame.
+    fn capture_removed_items(&self, removed: &[Arc<str>], cx: &gpui::App) {
+        if !crate::motion::enabled() || self.search.mode || removed.is_empty() {
+            return;
+        }
+        let Some(entries) = self.view() else {
+            return;
+        };
+        let dir = self.current_path();
+        let is_grid = self.view_mode == super::ViewMode::Icons;
+        let tile = self.tile();
+        let ui_scale = self.measured.ui_scale;
+        let thumb_px = (is_grid && self.display.show_thumbnails).then(|| self.thumbnail_px());
+        let icon_px = crate::media::icon_source_px(
+            f32::from(if is_grid { tile.icon } else { crate::theme::icon() }),
+            ui_scale,
+        );
+        let media = self.media.read(cx);
+        let items: Vec<super::delete_motion::RemovedItem> = removed
+            .iter()
+            .filter_map(|name| {
+                let entry = entries.iter().find(|e| e.name == *name)?;
+                let image = dir.and_then(|d| {
+                    crate::media::MediaKey::sized(d, entry, thumb_px)
+                        .map(|k| k.with_icon_px(icon_px))
+                        .and_then(|k| media.get_or_nearby(&k))
+                });
+                Some(super::delete_motion::RemovedItem {
+                    name: Arc::clone(&entry.name),
+                    shown_name: self.shown_name_of(entry),
+                    entry: entry.clone(),
+                    image,
+                    is_grid,
+                    tile_image: tile.image,
+                    tile_icon: tile.icon,
+                    ui_scale,
+                })
+            })
+            .collect();
+        if !items.is_empty() {
+            self.delete_motion.on_items_removed(items);
+        }
     }
 
     /// Tells the window which entries `delta` took out of the folder shown and which folders it
@@ -424,6 +497,9 @@ impl Explorer {
             return;
         };
         let anchor = self.scroll_anchor(None);
+        if !removed.is_empty() {
+            self.capture_removed_items(removed, cx);
+        }
         let Some(model) = self.model.as_mut().filter(|m| m.generation == generation) else {
             return;
         };

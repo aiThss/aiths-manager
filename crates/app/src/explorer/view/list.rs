@@ -512,7 +512,7 @@ impl Explorer {
                     .then(|| self.item_checkbox(ix, is_selected, cx));
                 // Where an input method's composition shows (`list_ime.rs`).
                 let ime_anchor = (focused && cursor == Some(ix)).then(|| self.ime_anchor_probe());
-                self.row_shell(ix, is_selected, is_cursor, focused, cx)
+                let row_el = self.row_shell(ix, is_selected, is_cursor, focused, cx)
                     .when(tips.get(k).copied().unwrap_or(false), |d| {
                         d.tooltip(crate::workspace::tooltip(SharedString::from(&*entry.name)))
                     })
@@ -559,7 +559,8 @@ impl Explorer {
                         d.children(self.detail_cells(entry))
                     })
                     .children(ime_anchor)
-                    .into_any_element()
+                    .into_any_element();
+                self.delete_motion.wrap_row(Arc::clone(&entry.name), row_el)
             })
             .collect();
         if let Some(bench) = self.bench.as_mut() {
@@ -826,7 +827,7 @@ impl Explorer {
                         // Where an input method's composition shows (`list_ime.rs`).
                         let ime_anchor =
                             (focused && cursor == Some(ix)).then(|| self.ime_anchor_probe());
-                        Self::item_shell(ix, is_selected, is_cursor, focused, drops, cx)
+                        let tile_el = Self::item_shell(ix, is_selected, is_cursor, focused, drops, cx)
                             .a11y_item(ix, is_selected, cursor == Some(ix), || {
                                 self.item_a11y_label(entry)
                             })
@@ -882,7 +883,8 @@ impl Explorer {
                             .children(check)
                             .children(badge)
                             .children(ime_anchor)
-                            .into_any_element()
+                            .into_any_element();
+                        self.delete_motion.wrap_tile(Arc::clone(&entry.name), tile_el)
                     })
                     .collect();
                 div().flex().pl(left).children(tiles).into_any_element()
@@ -1474,6 +1476,19 @@ impl Explorer {
     ) -> impl IntoElement {
         let focused = self.list_focus.is_focused(window);
         self.measured.ui_scale = window.scale_factor();
+        let list_bounds = self.list_bounds.get();
+        let scroll_y = f32::from(self.scroll.0.borrow().base_handle.offset().y).round() as i32;
+        self.delete_motion.begin_frame(super::super::delete_motion::DeleteEpoch {
+            folder: (!self.search.mode)
+                .then(|| self.current_path().map(Path::to_path_buf))
+                .flatten(),
+            view_mode: self.view_mode,
+            filter: self.query.clone(),
+            scroll_y,
+            width: f32::from(list_bounds.size.width).round() as i32,
+            height: f32::from(list_bounds.size.height).round() as i32,
+        });
+        let delete_ghosts = self.delete_motion.ghost_layer();
         let body = self.list_body(focused, cx);
         let count = if self.search.mode {
             self.search.results.as_ref().map_or(0, |r| r.hits.len())
@@ -1563,6 +1578,7 @@ impl Explorer {
             .on_action(cx.listener(|this, _: &super::super::LookOpenWith, _, cx| {
                 this.look_open_with_key(cx);
             }))
+            .children(delete_ghosts)
             .child(body)
             .children(self.render_marquee(cx))
             // A drag resting near the top or bottom scrolls the list.

@@ -3016,6 +3016,10 @@ impl Explorer {
             follow.op.as_deref(),
             Some(FileOp::Delete { recycle: true, .. })
         );
+        if recycled && matches!(result, Ok(OpOutcome::Done)) {
+            super::delete_motion::trigger_recycle_pulse();
+            cx.refresh_windows();
+        }
         // What a failure offers to try again: nothing after running as administrator.
         let failed_op = follow.op.as_deref().filter(|_| !follow.elevated);
         match result {

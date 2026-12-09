@@ -14,12 +14,12 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "Arke contributors"
-      VALUE "FileDescription", "Arke"
+      VALUE "CompanyName", "aiths"
+      VALUE "FileDescription", "aiths File Manager"
       VALUE "FileVersion", "@VERSION@"
-      VALUE "InternalName", "arke"
-      VALUE "OriginalFilename", "arke.exe"
-      VALUE "ProductName", "Arke"
+      VALUE "InternalName", "aiths"
+      VALUE "OriginalFilename", "aiths.exe"
+      VALUE "ProductName", "aiths"
       VALUE "ProductVersion", "@VERSION@"
     END
   END

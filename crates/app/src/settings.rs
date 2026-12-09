@@ -787,22 +787,13 @@ pub(crate) enum FolderOrder {
     Mixed,
 }
 
-/// UI language.
+/// UI language (Vietnamese and English only).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Language {
     #[default]
-    System,
-    ZhTw,
-    ZhCn,
+    Vi,
     En,
-    Ja,
-    De,
-    Es,
-    PtBr,
-    Ru,
-    Fr,
-    Ko,
 }
 
 impl Language {
@@ -812,17 +803,8 @@ impl Language {
             return crate::platform::sys::ui_locale();
         }
         match self {
-            Self::System => crate::platform::sys::ui_locale(),
-            Self::ZhTw => "zh-TW".into(),
-            Self::ZhCn => "zh-CN".into(),
+            Self::Vi => "vi".into(),
             Self::En => "en".into(),
-            Self::Ja => "ja".into(),
-            Self::De => "de".into(),
-            Self::Es => "es".into(),
-            Self::PtBr => "pt-BR".into(),
-            Self::Ru => "ru".into(),
-            Self::Fr => "fr".into(),
-            Self::Ko => "ko".into(),
         }
     }
 }
@@ -3800,7 +3782,7 @@ mod tests {
             folders: FolderOrder::AlwaysFirst,
             default_view: ViewMode::Columns,
             nav_scope: NavScope::WithinTab,
-            language: Language::Ja,
+            language: Language::En,
             update_channel_choice: Some(crate::build_info::Channel::Rc),
             pinned: vec![p(r"D:\projects")],
             favorites: Some(vec![p(r"C:\Users\u\Desktop")]),

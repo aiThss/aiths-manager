@@ -33,6 +33,7 @@ mod compare;
 mod confirm;
 mod conflict_dialog;
 mod conflicts;
+pub(crate) mod delete_motion;
 mod details;
 mod dimensions;
 mod dnd;
@@ -1040,6 +1041,8 @@ pub(crate) struct Explorer {
     /// A refresh the user asked for, and the list's fade (or the button's tint) once it lands
     /// (#612).
     refresh_flash: refresh_flash::RefreshFlash,
+    /// Atlas-style file deletion motion: departing spring fade-out ghosts + surviving FLIP slide.
+    pub(super) delete_motion: std::rc::Rc<delete_motion::DeleteMotion>,
     pub(crate) show_loading: bool,
     pub(crate) error: Option<String>,
     /// Failed on first open: the list shows an error page instead of a toast.
@@ -1130,7 +1133,7 @@ impl DisplayPrefs {
             show_thumbnails: settings.show_thumbnails,
             network_thumbnails: settings.network_thumbnails,
             place_names: settings.place_names.clone(),
-            language: crate::settings::Language::System,
+            language: settings.language,
             show_hidden: settings.show_hidden,
             hidden_rules: arke_core::entry::hidden_rules_version(),
             density: settings.density,
@@ -1371,6 +1374,7 @@ impl Explorer {
             cloud: cloud::CloudStates::default(),
             measured: view::Measured::new(),
             refresh_flash: refresh_flash::RefreshFlash::default(),
+            delete_motion: std::rc::Rc::default(),
             show_loading: false,
             error: None,
             failed: None,

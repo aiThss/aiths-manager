@@ -454,6 +454,13 @@ impl Sidebar {
     /// Pinned-list row for the Recycle Bin. Click opens it here (Ctrl: new tab; middle click: a new tab behind).
     fn render_recycle_row(&self, _cx: &mut Context<Self>) -> AnyElement {
         let open = self.props.recycle_open;
+        let pulse = crate::explorer::delete_motion::recycle_pulse_alpha(std::time::Instant::now());
+        if pulse.is_some() {
+            self.frame_wanted.set(true);
+        }
+        let icon_color = pulse.map_or_else(theme::text_muted, |alpha| {
+            theme::blend(theme::text_muted(), theme::signal_line(), alpha)
+        });
         let menu = vec![
             (
                 t!("sidebar.open_in_new_tab").to_string().into(),
@@ -492,6 +499,17 @@ impl Sidebar {
             .relative()
             .when(open, |d| d.bg(theme::selection()))
             .when(!open, |d| d.hover(|s| s.bg(theme::wash())))
+            .when_some(pulse, |d, alpha| {
+                d.child(
+                    div()
+                        .absolute()
+                        .inset_0()
+                        .rounded(theme::r_8())
+                        .bg(theme::blend(theme::clear(), theme::signal_wash(), alpha))
+                        .border_1()
+                        .border_color(theme::blend(theme::clear(), theme::signal_line(), alpha)),
+                )
+            })
             // Same width as a tree chevron, so the icon lines up with the folders above.
             .child(div().size(theme::s_20()).flex_none())
             .child(
@@ -499,7 +517,7 @@ impl Sidebar {
                     .path(Icon::Trash.path())
                     .size(theme::icon())
                     .flex_none()
-                    .text_color(theme::text_muted()),
+                    .text_color(icon_color),
             )
             .child(
                 div()

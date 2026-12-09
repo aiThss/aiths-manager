@@ -2406,9 +2406,7 @@ mod tests {
             Label::OpenWith,
             Label::NoTarget,
         ];
-        for locale in [
-            "en", "zh-TW", "zh-CN", "de", "es", "pt-BR", "ja", "ru", "fr", "ko",
-        ] {
+        for locale in ["en", "vi"] {
             for label in labels {
                 let key = label.key();
                 let text = rust_i18n::t!(key, locale = locale, dest = "@@").into_owned();

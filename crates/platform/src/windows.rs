@@ -548,32 +548,8 @@ pub fn long_tempdir(prefix: &str) -> tempfile::TempDir {
 
 fn locale_for(system: &str) -> &'static str {
     let lower = system.to_ascii_lowercase();
-    // Traditional first: "zh-Hant-CN" style names would otherwise look Simplified.
-    if lower.starts_with("zh-tw")
-        || lower.starts_with("zh-hk")
-        || lower.starts_with("zh-mo")
-        || lower.contains("hant")
-    {
-        "zh-TW"
-    } else if lower == "zh" || lower.starts_with("zh-") || lower.starts_with("zh_") {
-        // zh-CN, zh-SG, zh-Hans-*, and plain zh default to Simplified.
-        "zh-CN"
-    } else if is_language(&lower, "ja") {
-        "ja"
-    } else if is_language(&lower, "de") {
-        "de"
-    } else if is_language(&lower, "es") {
-        "es"
-    } else if is_language(&lower, "pt") {
-        // Portugal's Portuguese reads Brazilian text far better than English.
-        "pt-BR"
-    } else if is_language(&lower, "ru") {
-        "ru"
-    } else if is_language(&lower, "fr") {
-        // fr-CA, fr-BE, fr-CH and the other regions read the same French.
-        "fr"
-    } else if is_language(&lower, "ko") {
-        "ko"
+    if is_language(&lower, "vi") {
+        "vi"
     } else {
         "en"
     }
@@ -854,44 +830,14 @@ mod locale_tests {
     #[test]
     fn display_language_without_a_translation_is_none() {
         assert_eq!(display_locale_for("en-US"), Some("en"));
-        assert_eq!(display_locale_for("zh-TW"), Some("zh-TW"));
-        assert_eq!(display_locale_for("fr-FR"), Some("fr"));
+        assert_eq!(display_locale_for("vi-VN"), Some("vi"));
         assert_eq!(display_locale_for("it-IT"), None);
     }
 
-    /// A CJK UI language lays text out in its own locale, unless the system's is already of that
-    /// language and script; other UI languages keep the system's.
     #[test]
     fn maps_ui_languages_to_text_locales() {
-        for system in ["en-US", "zh-CN", "ja-JP", "ko-KR", "de-DE", ""] {
-            assert_eq!(text_locale("zh-TW", system), Some("zh-TW"), "{system}");
-        }
-        for system in ["en-US", "zh-TW", "zh-HK", "ja-JP", "ko-KR", "zh", ""] {
-            assert_eq!(text_locale("zh-CN", system), Some("zh-CN"), "{system}");
-        }
-        for system in ["en-US", "zh-TW", "zh-CN", "ko-KR", "jav"] {
-            assert_eq!(text_locale("ja", system), Some("ja-JP"), "{system}");
-        }
-        for system in ["en-US", "zh-TW", "zh-CN", "ja-JP", "kok-IN"] {
-            assert_eq!(text_locale("ko", system), Some("ko-KR"), "{system}");
-        }
-        // The system's own region stays (Hong Kong, Macao, Singapore glyph conventions).
-        for (ui, system) in [
-            ("zh-TW", "zh-TW"),
-            ("zh-TW", "zh-HK"),
-            ("zh-TW", "zh-MO"),
-            ("zh-TW", "zh-Hant-TW"),
-            ("zh-CN", "zh-CN"),
-            ("zh-CN", "zh-SG"),
-            ("zh-CN", "zh-Hans-HK"),
-            ("ja", "ja-JP"),
-            ("ja", "JA"),
-            ("ko", "ko-KR"),
-        ] {
-            assert_eq!(text_locale(ui, system), None, "{ui} on {system}");
-        }
-        for ui in ["en", "de", "es", "pt-BR", "ru", "fr", ""] {
-            for system in ["en-US", "zh-TW", "zh-CN", "ja-JP", "ko-KR"] {
+        for ui in ["en", "vi", ""] {
+            for system in ["en-US", "vi-VN", "ja-JP"] {
                 assert_eq!(text_locale(ui, system), None, "{ui} on {system}");
             }
         }
@@ -899,50 +845,10 @@ mod locale_tests {
 
     #[test]
     fn maps_system_locales_to_ui_languages() {
-        for tw in [
-            "zh-TW",
-            "zh-HK",
-            "zh-MO",
-            "zh-Hant",
-            "zh-Hant-TW",
-            "zh-Hant-CN",
-        ] {
-            assert_eq!(locale_for(tw), "zh-TW", "{tw}");
+        for vi in ["vi", "vi-VN", "VI", "vi_VN"] {
+            assert_eq!(locale_for(vi), "vi", "{vi}");
         }
-        for cn in [
-            "zh-CN",
-            "zh-SG",
-            "zh-Hans",
-            "zh-Hans-CN",
-            "zh-Hans-HK",
-            "zh",
-            "ZH-cn",
-        ] {
-            assert_eq!(locale_for(cn), "zh-CN", "{cn}");
-        }
-        for (system, ui) in [
-            ("ja-JP", "ja"),
-            ("de-DE", "de"),
-            ("de-AT", "de"),
-            ("es-ES", "es"),
-            ("es-MX", "es"),
-            ("pt-BR", "pt-BR"),
-            ("pt-PT", "pt-BR"),
-            ("DE", "de"),
-            ("ru-RU", "ru"),
-            ("ru", "ru"),
-            ("ru-UA", "ru"),
-            ("fr-FR", "fr"),
-            ("fr-CA", "fr"),
-            ("fr-BE", "fr"),
-            ("fr-CH", "fr"),
-            ("FR", "fr"),
-            ("ko-KR", "ko"),
-            ("ko", "ko"),
-        ] {
-            assert_eq!(locale_for(system), ui, "{system}");
-        }
-        for en in ["en-US", "", "zhx", "dex", "jav", "frx", "rus", "kok-IN"] {
+        for en in ["en-US", "en-GB", "", "ja-JP", "zh-TW", "fr-FR", "vix"] {
             assert_eq!(locale_for(en), "en", "{en}");
         }
     }

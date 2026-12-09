@@ -25,7 +25,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 /// The folder name under each root.
-pub const APP_DIR: &str = "Arke";
+pub const APP_DIR: &str = "aiths";
 
 /// `%APPDATA%` itself (the roaming profile), for what lives outside Arke's folder, like the
 /// Start menu shortcuts.
@@ -114,9 +114,9 @@ pub fn known_hosts_file() -> Option<PathBuf> {
     roaming_file("known_hosts")
 }
 
-/// `%LOCALAPPDATA%\Arke\arke.log`.
+/// `%LOCALAPPDATA%\aiths\aiths.log`.
 pub fn log_file() -> Option<PathBuf> {
-    local_file("arke.log")
+    local_file("aiths.log")
 }
 
 /// `%LOCALAPPDATA%\Arke\index.bin`: the search index kept between runs.
@@ -168,7 +168,7 @@ mod tests {
             assert_eq!(settings_file(), None);
         }
         if let Some(dir) = local_dir() {
-            assert_eq!(log_file(), Some(dir.join("arke.log")));
+            assert_eq!(log_file(), Some(dir.join("aiths.log")));
             assert_eq!(index_cache_file(), Some(dir.join("index.bin")));
             assert_eq!(menu_icons_file(), Some(dir.join("menu-icons.bin")));
             assert_eq!(thumbs_dir(), Some(dir.join("thumbs")));
@@ -217,6 +217,6 @@ mod tests {
 
     #[test]
     fn remote_downloads_go_to_the_temp_folder() {
-        assert!(remote_cache_dir().ends_with(r"Arke\remote"));
+        assert!(remote_cache_dir().ends_with(r"aiths\remote"));
     }
 }

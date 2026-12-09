@@ -944,6 +944,11 @@ impl Sidebar {
         }
         if recycle_pinned {
             let open = self.props.recycle_open;
+            let pulse =
+                crate::explorer::delete_motion::recycle_pulse_alpha(std::time::Instant::now());
+            if pulse.is_some() {
+                self.frame_wanted.set(true);
+            }
             out.push(
                 rail_button(
                     "rail-recycle",
@@ -951,6 +956,22 @@ impl Sidebar {
                     &t!("recycle.title"),
                     open,
                 )
+                .relative()
+                .when_some(pulse, |d, alpha| {
+                    d.child(
+                        div()
+                            .absolute()
+                            .inset_0()
+                            .rounded(theme::r_8())
+                            .bg(theme::blend(theme::clear(), theme::signal_wash(), alpha))
+                            .border_1()
+                            .border_color(theme::blend(
+                                theme::clear(),
+                                theme::signal_line(),
+                                alpha,
+                            )),
+                    )
+                })
                 // Files dropped on it are recycled (Shift: deleted permanently).
                 .drop_target(DropPlace::new(
                     DropTarget::RecycleBin,

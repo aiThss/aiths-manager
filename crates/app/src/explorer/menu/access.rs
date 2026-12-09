@@ -9,7 +9,10 @@ use crate::shell::Access;
 
 /// Whether `locale` writes the key after the text, as `(C)`, not under a letter of it.
 fn writes_key_after(locale: &str) -> bool {
-    locale.starts_with("zh") || locale.starts_with("ja") || locale.starts_with("ko")
+    locale.starts_with("vi")
+        || locale.starts_with("zh")
+        || locale.starts_with("ja")
+        || locale.starts_with("ko")
 }
 
 /// The access key for `letter` in `label`: its first occurrence there, compared without case and
@@ -220,20 +223,10 @@ mod access_tests {
     use super::super::{MenuItem, action, decorate, item};
     use super::*;
 
-    const LOCALES: [&str; 10] = [
-        "en", "zh-TW", "zh-CN", "de", "es", "pt-BR", "ja", "ru", "fr", "ko",
-    ];
+    const LOCALES: [&str; 2] = ["en", "vi"];
 
-    /// No key for these: every letter of their words was taken by something they share a menu
-    /// with.
-    const NO_KEY: [(&str, &str); 6] = [
-        ("es", "copy_rel"),
-        ("es", "link"),
-        ("es", "keep"),
-        ("es", "free"),
-        ("es", "compare"),
-        ("pt-BR", "compare"),
-    ];
+    /// No key for these: none needed for en/vi.
+    const NO_KEY: [(&str, &str); 0] = [];
 
     /// The own items each menu can show at once, by their `access.*` key. An item that never shows
     /// with another (a folder's "Add to favorites" and "Remove from favorites") is in its own
@@ -467,7 +460,7 @@ mod access_tests {
     fn every_letter_of_a_western_language_is_in_its_label() {
         // Russian is one too: its keys are Cyrillic letters of its words, not Latin ones after
         // the text. Korean is written after the text, as Japanese is.
-        for locale in ["en", "de", "es", "pt-BR", "ru", "fr"] {
+        for locale in ["en"] {
             for pair in LABELS.split_whitespace() {
                 let (name, label_key) = pair.split_once('=').expect("name=key");
                 let Some(letter) = letter(locale, name) else {
@@ -507,7 +500,7 @@ mod access_tests {
             ("new_shortcut", 'S'),
             ("more", 'I'),
         ];
-        for locale in ["en", "zh-TW", "zh-CN"] {
+        for locale in ["en", "vi"] {
             for (name, letter_wanted) in want {
                 assert_eq!(
                     letter(locale, name),
@@ -520,7 +513,7 @@ mod access_tests {
 
     #[test]
     fn chinese_japanese_and_korean_write_the_key_after_the_text() {
-        for locale in ["zh-TW", "zh-CN", "ja", "ko"] {
+        for locale in ["vi"] {
             for pair in LABELS.split_whitespace() {
                 let (name, label_key) = pair.split_once('=').expect("name=key");
                 let label = t!(label_key, locale = locale, name = "", dest = "", op = "");
